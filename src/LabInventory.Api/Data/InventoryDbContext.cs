@@ -36,6 +36,10 @@ public class InventoryDbContext(DbContextOptions<InventoryDbContext> options) : 
             order.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
             order.Property(o => o.RequestedBy).HasMaxLength(100);
             order.Property(o => o.Notes).HasMaxLength(500);
+            order.HasIndex(o => o.ProductId)
+                .IsUnique()
+                .HasFilter($"\"Status\" = '{nameof(RestockOrderStatus.Pending)}'")
+                .HasDatabaseName("UX_RestockOrders_ProductId_Pending");
         });
 
         modelBuilder.Entity<StockAdjustment>(adjustment =>

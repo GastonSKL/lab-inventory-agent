@@ -18,7 +18,21 @@ Solo entradas reales.
 
 ### 001 - Problema al cargar solución (2026-11-26, fase 1)
 
-**Al cargar por primera vez la solucion después del scafolding, ambos proyectos salian como "Descargado", pero no se podía ver el contenido de los mismos
-**Se corrió el MSBuild de Visual Studio a mano y dio Version 10.0.401 of the .NET SDK requires at least version 18.0.0 of MSBuild. The current available version of MSBuild is 17.14.
-**Se arreglo simplemente volviendo a cargar el proyecto manualmente desde el mismo vs 2026
-**Que por ahi algunos problemas se puedes resolver volviendo a cargar el proyecto 
+**Qué pasó:** Al cargar por primera vez la solución después del scaffolding, ambos proyectos salían como "Descargado", pero no se podía ver el contenido de los mismos.
+**Por qué:** Se corrió el MSBuild de Visual Studio a mano y dio como resultado que Version 10.0.401 of the .NET SDK requires at least version 18.0.0 of MSBuild. The current available version of MSBuild is 17.14.
+**Cómo se arregló:** Se arreglo simplemente volviendo a cargar el proyecto manualmente desde el mismo vs 2026
+**Qué aprendí:** lo que cambiaría en el diseño o en el proceso.
+
+### 002 - Problema en tests de escritura (2026-11-30, fase 1)
+
+**Qué pasó:** Los tests de escritura fallaban con un error de conflicto al crear un pedido de reposición, aunque no había otro pedido pendiente para el mismo producto.
+**Por qué:** El test no estaba configurado correctamente para manejar casos de conflicto, los primeros 2 tests de escritura utilizaban el mismo SKU.
+**Cómo se arregló:** Se corrigió el test para que ambos usen un SKU distinto.
+**Qué aprendí:** lo que cambiaría en el diseño o en el proceso.
+
+### 003 - Problema de cultura para numeros decimales en dto (2026-11-30, fase 1)
+
+**Qué pasó:** Al crear un ajuste de stock con un delta decimal, el test fallaba porque el valor decimal se interpretaba con la cultura incorrecta (punto vs coma).
+**Por qué:** El test estaba corriendo en una cultura que no era la esperada para el formato de números decimales.
+**Cómo se arregló:** Se configuró el test para usar la cultura "en-US" al serializar y deserializar los objetos JSON.
+**Qué aprendí:** lo que cambiaría en el diseño o en el proceso.
