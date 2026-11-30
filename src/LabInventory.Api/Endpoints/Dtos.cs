@@ -1,6 +1,13 @@
 using LabInventory.Api.Domain;
+using System.ComponentModel.DataAnnotations;
 
 namespace LabInventory.Api.Endpoints;
+
+public record CreateRestockOrderRequest(
+    [Range(1, int.MaxValue)]  int ProductId,
+    [Range(typeof(decimal), "0.01", "10000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)] decimal Quantity,
+    [Required, StringLength(100)] string RequestedBy,
+    [StringLength(500)] string? Notes);
 
 public record ProductSummary(int Id, string Sku, string Name, string Category, string Unit);
 
