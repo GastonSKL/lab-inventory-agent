@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using LabInventory.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LabInventory.Api.Endpoints;
@@ -13,6 +14,9 @@ public static class LotEndpoints
 
         group.MapGet("/expiring", GetExpiringLots)
             .WithSummary("Lotes con stock que vencen entre hoy y los próximos N días (1 a 365, por defecto 30).");
+
+        group.MapPost("/{lotId:int}/adjustments", CreateAdjustment)
+            .WithSummary("Crea un ajuste de stock para un lote. Devuelve 404 si el lote no existe.");
 
         return group;
     }
@@ -41,4 +45,32 @@ public static class LotEndpoints
 
         return TypedResults.Ok(result);
     }
+
+
+    private static async Task<Results<Created<StockAdjustmentView>, NotFound<ProblemDetails>, ValidationProblem, Conflict<ProblemDetails>>> CreateAdjustment(
+        int lotId,
+        CreateStockAdjustmentRequest request,
+        InventoryDbContext db,
+        CancellationToken ct,
+        TimeProvider time
+        )
+    {
+
+        if (request.Delta == 0)
+        {
+            return TypedResults.ValidationProblem(
+                new Dictionary<string, string[]>
+                {
+                    ["Delta"] = ["Delta must be non-zero."]
+                });
+        }
+
+
+
+    }
+
 }
+
+
+
+

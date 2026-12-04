@@ -9,6 +9,22 @@ public record CreateRestockOrderRequest(
     [Required, StringLength(100)] string RequestedBy,
     [StringLength(500)] string? Notes);
 
+public record CreateStockAdjustmentRequest(
+    [Range(typeof(decimal), "-10000", "10000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)] decimal Delta,
+    [Required, MinLength(5), MaxLength(500)] string Reason,
+    [Required, MaxLength(100)] string AdjustedBy);
+
+public record StockAdjustmentView(
+    int Id,
+    int LotId,
+    string LotNumber,
+    decimal Delta,
+    string Unit,
+    string Reason,
+    string AdjustedBy,
+    decimal NewQuantity,
+    DateTime CreatedAtUtc);
+
 public record ProductSummary(int Id, string Sku, string Name, string Category, string Unit);
 
 public record ProductDetail(
