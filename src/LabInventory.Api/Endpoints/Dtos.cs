@@ -36,7 +36,7 @@ public record ProductDetail(
     decimal ReorderPoint,
     string? StorageConditions);
 
-public record LotStock(string LotNumber, decimal Quantity, DateOnly? ExpirationDate, bool IsExpired);
+public record LotStock(int Id, string LotNumber, decimal Quantity, DateOnly? ExpirationDate, bool IsExpired);
 
 public record ProductStock(
     int ProductId,

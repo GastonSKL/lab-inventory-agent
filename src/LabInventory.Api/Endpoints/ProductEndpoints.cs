@@ -75,7 +75,7 @@ public static class ProductEndpoints
         var lots = product.Lots
             .Where(l => l.Quantity > 0)
             .OrderBy(l => l.ExpirationDate ?? DateOnly.MaxValue)
-            .Select(l => new LotStock(l.LotNumber, l.Quantity, l.ExpirationDate, l.IsExpired(today)))
+            .Select(l => new LotStock(l.Id,l.LotNumber, l.Quantity, l.ExpirationDate, l.IsExpired(today)))
             .ToList();
 
         var available = lots.Where(l => !l.IsExpired).Sum(l => l.Quantity);
