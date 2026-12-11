@@ -45,3 +45,13 @@ Solo entradas reales.
 **Cómo se arregló:** Se configuró el test para usar la cultura "en-US" al serializar y deserializar los objetos JSON.
 
 **Qué aprendí:** lo que cambiaría en el diseño o en el proceso.
+
+### 004 - PR mergeado en borrador dejo main sin compilar correctamente (2026-12-11, fase 1)
+
+**Qué pasó:** El pro https://github.com/GastonSKL/lab-inventory-agent/pull/5 se mergeo en main cuando era un borrador con un solo commit, y dejo la rama main sin compilar correctamente. Ese commit no compilaba. Los tres commits siguientes, que fueron el endpoint completo, el id del lote, y los tests, se pushearon a una rama cuyo pr ya estaba cerrado, asi que no llegaba a main.
+
+**Por qué:** No hay nada que impida mergear codigo que no compila, y no verifique el estado del pr antes de seguir trabajando.
+
+**Cómo se arregló:** Se abrio el PR https://github.com/GastonSKL/lab-inventory-agent/pull/6 con los 3 commits que faltaban.
+
+**Qué aprendí:** Antes de pushear a main, verificar que el pr este aprobado y que compile correctamente. No mergear un pr en borrador.
