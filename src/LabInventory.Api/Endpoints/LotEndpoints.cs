@@ -1,8 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using LabInventory.Api.Data;
+using LabInventory.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace LabInventory.Api.Endpoints;
 
@@ -16,7 +17,7 @@ public static class LotEndpoints
             .WithSummary("Lotes con stock que vencen entre hoy y los próximos N días (1 a 365, por defecto 30).");
 
         group.MapPost("/{lotId:int}/adjustments", CreateAdjustment)
-            .WithSummary("Crea un ajuste de stock para un lote. Devuelve 404 si el lote no existe.");
+            .WithSummary("Ajusta el stock de un lote: delta positivo suma, negativo resta. 404 si el lote no existe; 409 si el stock quedaría negativo o si se intenta sumar a un lote vencido.");
 
         return group;
     }
@@ -65,8 +66,71 @@ public static class LotEndpoints
                 });
         }
 
+        var lot = await db.Lots
+            .Include(l => l.Product)
+            .FirstOrDefaultAsync(l => l.Id == lotId, ct);
 
+        if(lot is null)
+        {
+            return TypedResults.NotFound(new ProblemDetails
+            {
+                Title = "Lot not found",
+                Status = StatusCodes.Status404NotFound,
+                Detail = $"Lot with ID {lotId} was not found."
+            });
+            
+        }
 
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+
+        if(request.Delta > 0 && lot.IsExpired(today))
+        {
+            return TypedResults.Conflict(new ProblemDetails
+            {
+                Title = "Cannot increase stock of expired lot",
+                Status = StatusCodes.Status409Conflict,
+                Detail = $"Lot {lot.LotNumber} expired on {lot.ExpirationDate:yyyy-MM-dd} and cannot have its stock increased. Only negative adjustments (e.g. disposal) are allowed."
+            });
+        }
+
+        var newQuantity = lot.Quantity + request.Delta;
+
+        if(newQuantity < 0)
+        {
+            return TypedResults.Conflict(new ProblemDetails
+            {
+                Title = "Insufficient stock for adjustment",
+                Status = StatusCodes.Status409Conflict,
+                Detail = FormattableString.Invariant($"Lot {lot.LotNumber} has only {lot.Quantity} {lot.Product.Unit} in stock, cannot adjust by {request.Delta}.")
+            });
+        }
+
+        lot.Quantity = newQuantity;
+
+        var adjustment = new StockAdjustment
+        {
+            LotId = lot.Id,
+            Delta = request.Delta,
+            Reason = request.Reason,
+            AdjustedBy = request.AdjustedBy,
+            CreatedAtUtc = time.GetUtcNow().UtcDateTime
+        };
+
+        db.StockAdjustments.Add(adjustment);
+        await db.SaveChangesAsync(ct);
+
+        var view = new StockAdjustmentView(
+            adjustment.Id,
+            lot.Id,
+            lot.LotNumber,
+            adjustment.Delta,
+            lot.Product.Unit,
+            adjustment.Reason,
+            adjustment.AdjustedBy,
+            newQuantity,
+            adjustment.CreatedAtUtc);
+
+        return TypedResults.Created((string?)null, view);
     }
 
 }
