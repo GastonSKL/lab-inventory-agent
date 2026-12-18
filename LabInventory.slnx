@@ -6,6 +6,7 @@
     <File Path="global.json" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/.github/" />
   <Folder Name="/.github/workflows/">
     <File Path=".github/workflows/ci.yml" />
   </Folder>
@@ -13,10 +14,12 @@
     <File Path="docs/phase-1-write-endpoints.md" />
   </Folder>
   <Folder Name="/docs/adr/">
-    <File Path="docs/adr/0001-stack-inicial.md" />
     <File Path="docs/adr/0000-template.md" />
+    <File Path="docs/adr/0001-stack-inicial.md" />
+    <File Path="docs/adr/0002-eleccion-sdk.md" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/LabInventory.Agent/LabInventory.Agent.csproj" />
     <Project Path="src/LabInventory.Api/LabInventory.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
