@@ -32,7 +32,6 @@ public static class ProductEndpoints
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            // LIKE de SQLite: case-insensitive solo para ASCII, y no ignora tildes ("acido" no encuentra "Ácido").
             var pattern = $"%{search.Trim()}%";
             query = query.Where(p => EF.Functions.Like(p.Name, pattern) || EF.Functions.Like(p.Sku, pattern));
         }
@@ -71,7 +70,6 @@ public static class ProductEndpoints
 
         var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
 
-        // Las sumas se hacen en memoria: SQLite no soporta agregaciones sobre decimal.
         var lots = product.Lots
             .Where(l => l.Quantity > 0)
             .OrderBy(l => l.ExpirationDate ?? DateOnly.MaxValue)

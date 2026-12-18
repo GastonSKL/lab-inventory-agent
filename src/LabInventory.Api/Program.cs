@@ -8,15 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
-// Validación nativa de Minimal APIs (.NET 10): aplica los atributos [Range], [MaxLength], etc.
-// de los parámetros y devuelve 400 con ProblemDetails antes de entrar al handler.
 builder.Services.AddValidation();
 
-// Enums como texto en JSON ("Reagent", "Pending") en vez de números.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
-// TimeProvider inyectado en vez de DateTime.Now: el "hoy" se puede fijar en los tests.
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddDbContext<InventoryDbContext>(options =>
