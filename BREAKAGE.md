@@ -55,3 +55,12 @@ Solo entradas reales.
 **Cómo se arregló:** Se abrio el PR https://github.com/GastonSKL/lab-inventory-agent/pull/6 con los 3 commits que faltaban.
 
 **Qué aprendí:** Antes de pushear a main, verificar que el pr este aprobado y que compile correctamente. No mergear un pr en borrador.
+### 005 - Bug silencioso en enlace a endpoint de expiracion de lotes (2026-12-18, fase 2)
+
+**Qué pasó:** Al agregar la herramienta `get_expiring_lots` al agente, la URL se armaba como `/api/lots/expiring?{days}` (por ejemplo `/api/lots/expiring?60`), sin el nombre del parámetro. La API no reconoce `?60` como `days`, así que respondía con su valor por defecto de 30 días y status 200. Se detectó en la revisión de código, antes de commitear y de probarlo contra la API.
+
+**Por qué:** El error no produce ninguna falla visible: la API responde 200 con datos válidos, pero de otro rango. Claude habría respondido "en los próximos 90 días vencen…" con lotes de 30 días, sin ninguna señal de error. Ni el compilador, ni la validación del parámetro en el agente (`days` entre 1 y 365), ni el manejo de errores HTTP podían detectarlo, porque el valor de `days` era correcto; lo que estaba mal era cómo viajaba a la API.
+
+**Cómo se arregló:** Se corrigió la URL a `/api/lots/expiring?days={days}`. Para verificarlo, dos preguntas con plazos distintos (7 y 90 días) tienen que dar resultados distintos.
+
+**Qué aprendí:** En un agente, los bugs más peligrosos no son los que tiran excepciones sino los que devuelven datos válidos pero incorrectos, porque el modelo los presenta con la misma seguridad que los correctos. Para cada herramienta conviene un caso de prueba que cambie el parámetro y verifique que cambia el resultado; es un buen candidato para las evals de la fase 4.
